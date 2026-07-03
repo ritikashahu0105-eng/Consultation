@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Online Consultation — Dr. Ritika</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --ink: #1a1410;
+  --ink-mid: #4a3f35;
+  --ink-soft: #8a7d72;
+  --parchment: #faf7f2;
+  --warm-white: #ffffff;
+  --copper: #b5622a;
+  --copper-lt: #e8c9b0;
+  --copper-bg: #fdf3ec;
+  --sage: #4a6741;
+  --sage-lt: #d6e8d3;
+  --divider: #e0d8ce;
+  --field-bg: #fefcfa;
+  --field-bdr: #d4c9bc;
+  --radius: 6px;
+  --step-done: #4a6741;
+  --step-active: #b5622a;
+}
+
+.wa-float {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 52px;
+  height: 52px;
+  background: #25D366;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(37,211,102,0.35);
+  z-index: 999;
+  border: none;
+  transition: transform 0.15s;
+}
+.wa-float:hover { transform: scale(1.08); }
+.wa-tooltip {
+  position: fixed;
+  bottom: 84px;
+  right: 24px;
+  background: var(--ink);
+  color: white;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+  z-index: 998;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.wa-float:hover + .wa-tooltip { opacity: 1; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--parchment);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* HERO HEADER */
+.hero {
+  background: var(--ink);
+  color: white;
+  padding: 40px 24px 32px;
+  text-align: center;
+}
+.hero-badge {
+  display: inline-block;
+  background: var(--copper);
+  color: white;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+}
+.hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+.hero h1 em { color: var(--copper-lt); font-style: italic; }
+.hero p {
+  font-size: 14px;
+  color: rgba(255,255,255,0.6);
+  max-width: 480px;
+  margin: 0 auto;
+}
+.doctor-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  font-size: 13px;
+  color: rgba(255,255,255,0.65);
+}
+.avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--copper);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px; font-weight: 600; color: white;
+  flex-shrink: 0;
+}
+
+/* PROGRESS BAR */
+.progress-wrap {
+  background: var(--warm-white);
+  border-bottom: 1px solid var(--divider);
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.progress-steps {
+  display: flex;
+  max-width: 640px;
+  margin: 0 auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.progress-steps::-webkit-scrollbar { display: none; }
+.step-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.step-tab.active {
+  color: var(--copper);
+  border-bottom-color: var(--copper);
+  font-weight: 500;
+}
+.step-tab.done {
+  color: var(--sage);
+  border-bottom-color: var(--sage);
+}
+.step-num {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--divider);
+  color: var(--ink-soft);
+  font-size: 11px; font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.step-tab.active .step-num {
+  background: var(--copper);
+  color: white;
+}
+.step-tab.done .step-num {
+  background: var(--sage);
+  color: white;
+  font-size: 12px;
+}
+
+/* FORM WRAPPER */
+.form-outer {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+}
+
+/* STEP PANEL */
+.step-panel { display: none; }
+.step-panel.active { display: block; }
+
+.step-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+.step-desc {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--divider);
+}
+
+/* FIELDS */
+.field { margin-bottom: 18px; }
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-mid);
+  margin-bottom: 6px;
+}
+.field label .req { color: var(--copper); }
+.field .hint {
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-top: 4px;
+}
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="date"],
+input[type="number"],
+select, textarea {
+  width: 100%;
+  background: var(--field-bg);
+  border: 1px solid var(--field-bdr);
+  border-radius: var(--radius);
+  padding: 11px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  -webkit-appearance: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--copper);
+  box-shadow: 0 0 0 3px rgba(181,98,42,0.1);
+}
+select {
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%238a7d72' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+textarea { resize: vertical; min-height: 90px; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* PILL RADIO / CHECKBOX */
+.pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pill-group label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--warm-white);
+  border: 1px solid var(--field-bdr);
+  border-radius: 24px;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: all 0.12s;
+  user-select: none;
+}
+.pill-group input { display: none; }
+.pill-group label.selected {
+  background: var(--copper-bg);
+  border-color: var(--copper);
+  color: var(--copper);
+  font-weight: 500;
+}
+
+/* SEVERITY WIDGET */
+.sev-widget {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sev-widget input[type="range"] {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 4px;
+  background: linear-gradient(to right, var(--copper) 0%, var(--copper) 50%, var(--divider) 50%);
+  border-radius: 2px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.sev-widget input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--copper);
+  border: 3px solid white;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  cursor: pointer;
+}
+.sev-badge {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--copper-bg);
+  border: 1.5px solid var(--copper-lt);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px; font-weight: 600;
+  color: var(--copper);
+  flex-shrink: 0;
+}
+.sev-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-top: 4px;
+}
+
+/* SYMPTOM CHECKLIST */
+.symptom-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sym-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--warm-white);
+  border: 1px solid var(--field-bdr);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: all 0.12s;
+  font-size: 13px;
+}
+.sym-item input[type="checkbox"] { display: none; }
+.sym-item.checked {
+  background: var(--copper-bg);
+  border-color: var(--copper);
+  color: var(--copper);
+  font-weight: 500;
+}
+.sym-check {
+  width: 18px; height: 18px;
+  border-radius: 4px;
+  border: 1.5px solid var(--field-bdr);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-size: 11px;
+  transition: all 0.12s;
+}
+.sym-item.checked .sym-check {
+  background: var(--copper);
+  border-color: var(--copper);
+  color: white;
+}
+
+/* DOSHA SCALE */
+.dosha-scale {
+  background: var(--warm-white);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.dosha-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.dosha-label-row span:first-child { color: #5a7db5; font-weight: 500; }
+.dosha-label-row span:last-child { color: var(--sage); font-weight: 500; }
+.dosha-q { font-size: 13px; color: var(--ink-mid); margin-bottom: 10px; }
+.dosha-options { display: flex; gap: 6px; }
+.dosha-opt {
+  flex: 1;
+  text-align: center;
+  padding: 8px 4px;
+  font-size: 12px;
+  border: 1px solid var(--field-bdr);
+  border-radius: var(--radius);
+  cursor: pointer;
+  color: var(--ink-soft);
+  background: var(--field-bg);
+  transition: all 0.12s;
+}
+.dosha-opt.sel-vata { background: #e8effa; border-color: #5a7db5; color: #3a5d95; font-weight: 500; }
+.dosha-opt.sel-middle { background: var(--copper-bg); border-color: var(--copper); color: var(--copper); font-weight: 500; }
+.dosha-opt.sel-kapha { background: var(--sage-lt); border-color: var(--sage); color: var(--sage); font-weight: 500; }
+
+/* NAVIGATION */
+.nav-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--divider);
+}
+.btn-back {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 10px 0;
+  display: flex; align-items: center; gap: 6px;
+}
+.btn-back:hover { color: var(--ink); }
+.btn-next {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: white;
+  background: var(--copper);
+  border: none;
+  border-radius: var(--radius);
+  padding: 12px 28px;
+  cursor: pointer;
+  transition: background 0.15s;
+  display: flex; align-items: center; gap: 8px;
+}
+.btn-next:hover { background: #9e4f1e; }
+.btn-next.submit { background: var(--sage); }
+.btn-next.submit:hover { background: #3a5532; }
+
+/* CALLOUT */
+.callout {
+  background: var(--sage-lt);
+  border-left: 3px solid var(--sage);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--sage);
+  margin-bottom: 20px;
+}
+.callout.copper {
+  background: var(--copper-bg);
+  border-color: var(--copper);
+  color: var(--ink-mid);
+}
+
+/* SUCCESS SCREEN */
+.success {
+  display: none;
+  text-align: center;
+  padding: 48px 24px;
+}
+.success.active { display: block; }
+.success-icon {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: var(--sage-lt);
+  margin: 0 auto 24px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+}
+.success h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.success p { font-size: 14px; color: var(--ink-soft); max-width: 400px; margin: 0 auto 8px; }
+
+/* SUMMARY BOX */
+.summary-box {
+  background: var(--warm-white);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: left;
+  margin: 24px auto 0;
+  max-width: 480px;
+}
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--divider);
+}
+.summary-row:last-child { border-bottom: none; }
+.summary-row span:first-child { color: var(--ink-soft); }
+.summary-row span:last-child { color: var(--ink); font-weight: 500; }
+
+@media (max-width: 480px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .symptom-list { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 26px; }
+}
+@media print {
+  .progress-wrap, .nav-row { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">Ayurvedic &amp; Integrative Medicine</div>
+  <h1>Online Consultation<br/><em>Intake Form</em></h1>
+  <p>Please fill this form carefully before your appointment. All information is kept strictly confidential.</p>
+  <div class="doctor-info">
+    <div class="avatar">R</div>
+    <div>
+      <div style="color:white;font-weight:500">Dr. Ritika</div>
+      <div>BAMS, MPH · Ayurvedic &amp; Integrative Physician</div>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="progress-steps">
+    <div class="step-tab active" onclick="goTo(0)" id="tab-0">
+      <div class="step-num">1</div> About You
+    </div>
+    <div class="step-tab" onclick="goTo(1)" id="tab-1">
+      <div class="step-num">2</div> Your Concern
+    </div>
+    <div class="step-tab" onclick="goTo(2)" id="tab-2">
+      <div class="step-num">3</div> Health History
+    </div>
+    <div class="step-tab" onclick="goTo(3)" id="tab-3">
+      <div class="step-num">4</div> Lifestyle
+    </div>
+    <div class="step-tab" onclick="goTo(4)" id="tab-4">
+      <div class="step-num">5</div> Body Type
+    </div>
+    <div class="step-tab" onclick="goTo(5)" id="tab-5">
+      <div class="step-num">6</div> Review &amp; Submit
+    </div>
+  </div>
+</div>
+
+<div class="form-outer">
+
+<!-- STEP 1: ABOUT YOU -->
+<div class="step-panel active" id="panel-0">
+  <div class="step-title">About You</div>
+  <div class="step-desc">Basic information to help us personalise your consultation.</div>
+
+  <div class="grid2">
+    <div class="field">
+      <label>Full Name <span class="req">*</span></label>
+      <input type="text" id="f-name" placeholder="Your full name"/>
+    </div>
+    <div class="field">
+      <label>Date of Birth <span class="req">*</span></label>
+      <input type="date" id="f-dob"/>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="field">
+      <label>Gender <span class="req">*</span></label>
+      <select id="f-gender">
+        <option value="">Select</option>
+        <option>Female</option>
+        <option>Male</option>
+        <option>Non-binary / Other</option>
+        <option>Prefer not to say</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Marital Status</label>
+      <select id="f-marital">
+        <option value="">Select</option>
+        <option>Unmarried</option>
+        <option>Married</option>
+        <option>Widowed</option>
+        <option>Separated / Divorced</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="field">
+      <label>Phone Number <span class="req">*</span></label>
+      <input type="tel" id="f-phone" placeholder="+91 XXXXX XXXXX"/>
+    </div>
+    <div class="field">
+      <label>Email Address <span class="req">*</span></label>
+      <input type="email" id="f-email" placeholder="you@email.com"/>
+    </div>
+  </div>
+  <div class="field">
+    <label>City / State</label>
+    <input type="text" id="f-city" placeholder="Where are you based?"/>
+  </div>
+  <div class="field">
+    <label>Occupation</label>
+    <input type="text" id="f-occ" placeholder="Your current occupation"/>
+  </div>
+  <div class="field">
+    <label>How did you find me?</label>
+    <div class="pill-group" id="referral-pills">
+      <label><input type="radio" name="ref" value="Instagram"/> Instagram</label>
+      <label><input type="radio" name="ref" value="YouTube"/> YouTube</label>
+      <label><input type="radio" name="ref" value="Word of mouth"/> Word of mouth</label>
+      <label><input type="radio" name="ref" value="Google"/> Google</label>
+      <label><input type="radio" name="ref" value="Other"/> Other</label>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <div></div>
+    <button class="btn-next" onclick="nextStep(0)">Next — Your Concern →</button>
+  </div>
+</div>
+
+<!-- STEP 2: CHIEF CONCERN -->
+<div class="step-panel" id="panel-1">
+  <div class="step-title">Your Main Concern</div>
+  <div class="step-desc">Tell me what you'd like help with. The more you share, the better I can prepare.</div>
+
+  <div class="field">
+    <label>What is your main health concern? <span class="req">*</span></label>
+    <textarea id="f-complaint" placeholder="Describe in your own words — e.g. 'I've been feeling very tired, gaining weight, and my hair is falling…'"></textarea>
+  </div>
+  <div class="grid2">
+    <div class="field">
+      <label>How long have you had this concern?</label>
+      <select id="f-duration">
+        <option value="">Select duration</option>
+        <option>Less than 1 week</option>
+        <option>1–4 weeks</option>
+        <option>1–3 months</option>
+        <option>3–6 months</option>
+        <option>6–12 months</option>
+        <option>1–3 years</option>
+        <option>More than 3 years</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>How did it start?</label>
+      <select id="f-onset">
+        <option value="">Select</option>
+        <option>Suddenly</option>
+        <option>Gradually over time</option>
+        <option>After a specific event or stressor</option>
+        <option>It comes and goes</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>How much does it affect your daily life?</label>
+    <div class="sev-widget">
+      <span style="font-size:12px;color:var(--ink-soft)">Mild</span>
+      <input type="range" min="1" max="10" value="5" id="f-severity" oninput="updateSev(this.value)"/>
+      <span style="font-size:12px;color:var(--ink-soft)">Severe</span>
+      <div class="sev-badge" id="sev-display">5</div>
+    </div>
+    <div class="sev-labels"><span>Barely noticeable</span><span>Disrupts everything</span></div>
+  </div>
+
+  <div class="field" style="margin-top:8px">
+    <label>Which of these symptoms are you experiencing? (Select all that apply)</label>
+    <div class="symptom-list" id="sym-list">
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Fatigue / Low energy</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Weight gain</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Weight loss</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Hair fall / Thinning</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Skin issues</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Digestive problems</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Acidity / Bloating</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Joint / Muscle pain</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Headaches / Migraine</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Anxiety / Stress</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Sleep problems</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Irregular periods</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Cold intolerance</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Palpitations</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Low mood / Depression</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Brain fog / Poor memory</div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>What makes it worse?</label>
+    <input type="text" id="f-worse" placeholder="e.g. stress, certain foods, cold weather, morning…"/>
+  </div>
+  <div class="field">
+    <label>What gives you relief?</label>
+    <input type="text" id="f-better" placeholder="e.g. rest, warm food, exercise, particular medicine…"/>
+  </div>
+  <div class="field">
+    <label>Have you tried any treatment for this before?</label>
+    <textarea id="f-prev-tx" placeholder="Medicines taken (name, dose), therapies, duration, and how well they worked…" style="min-height:72px"></textarea>
+  </div>
+  <div class="field">
+    <label>Current medications (if any)</label>
+    <textarea id="f-meds" placeholder="List all medicines you are currently taking — name, dose, how long…" style="min-height:72px"></textarea>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-back" onclick="prevStep(1)">← Back</button>
+    <button class="btn-next" onclick="nextStep(1)">Next — Health History →</button>
+  </div>
+</div>
+
+<!-- STEP 3: HEALTH HISTORY -->
+<div class="step-panel" id="panel-2">
+  <div class="step-title">Health History</div>
+  <div class="step-desc">Past and family health background helps me understand the full picture.</div>
+
+  <div class="field">
+    <label>Do you have any of these diagnosed conditions? (Select all)</label>
+    <div class="symptom-list" id="cond-list">
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Diabetes</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Hypertension</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Hypothyroidism</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Hyperthyroidism</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>PCOD / PCOS</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Asthma / Allergy</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Arthritis</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Heart disease</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Kidney disease</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Liver disease</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Anaemia</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Autoimmune disorder</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Cancer (in remission)</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Mental health diagnosis</div>
+    </div>
+  </div>
+  <div class="field">
+    <label>Any other diagnosed conditions not listed above?</label>
+    <input type="text" id="f-other-cond" placeholder="Please specify…"/>
+  </div>
+  <div class="field">
+    <label>Any surgeries or hospitalisations?</label>
+    <textarea id="f-surgery" placeholder="Procedure name — approximate year — outcome…" style="min-height:64px"></textarea>
+  </div>
+  <div class="field">
+    <label>Any known allergies?</label>
+    <input type="text" id="f-allergy" placeholder="Food, drug, environmental — type of reaction…"/>
+  </div>
+
+  <div class="callout">
+    <strong>Family Health History:</strong> Does anyone in your immediate family (parents, siblings, grandparents) have any major conditions?
+  </div>
+  <div class="field">
+    <label>Family conditions (select all that apply)</label>
+    <div class="symptom-list" id="fam-list">
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Diabetes</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Hypertension</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Thyroid disease</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Heart disease</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Cancer</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Obesity</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Mental illness</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Autoimmune disease</div>
+    </div>
+  </div>
+
+  <div id="female-section">
+    <div class="callout copper">
+      <strong>For women only</strong> — skip if not applicable.
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>Menstrual cycle</label>
+        <select id="f-mc">
+          <option value="">Select</option>
+          <option>Regular (21–35 day cycle)</option>
+          <option>Irregular</option>
+          <option>Heavy / Prolonged</option>
+          <option>Scanty / Short</option>
+          <option>Absent (Amenorrhoea)</option>
+          <option>Post-menopausal</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Period pain</label>
+        <select id="f-dysm">
+          <option value="">Select</option>
+          <option>None</option>
+          <option>Mild</option>
+          <option>Moderate</option>
+          <option>Severe (bed-ridden)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>Last Menstrual Period (LMP)</label>
+        <input type="date" id="f-lmp"/>
+      </div>
+      <div class="field">
+        <label>Pregnancies (G/P/A)</label>
+        <input type="text" id="f-gpa" placeholder="e.g. G2 P1 A1"/>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-back" onclick="prevStep(2)">← Back</button>
+    <button class="btn-next" onclick="nextStep(2)">Next — Lifestyle →</button>
+  </div>
+</div>
+
+<!-- STEP 4: LIFESTYLE -->
+<div class="step-panel" id="panel-3">
+  <div class="step-title">Your Lifestyle</div>
+  <div class="step-desc">Ayurveda sees food and daily habits as medicine. This helps me understand your Agni.</div>
+
+  <div class="field">
+    <label>Diet type <span class="req">*</span></label>
+    <div class="pill-group" id="diet-pills">
+      <label><input type="radio" name="diet" value="Vegetarian"/> Vegetarian</label>
+      <label><input type="radio" name="diet" value="Lacto-vegetarian"/> Lacto-vegetarian</label>
+      <label><input type="radio" name="diet" value="Eggetarian"/> Eggetarian</label>
+      <label><input type="radio" name="diet" value="Non-vegetarian"/> Non-vegetarian</label>
+      <label><input type="radio" name="diet" value="Vegan"/> Vegan</label>
+    </div>
+  </div>
+  <div class="field">
+    <label>Describe your typical day of eating</label>
+    <textarea id="f-diet-recall" placeholder="Morning: … | Lunch: … | Dinner: … | Snacks: …" style="min-height:80px"></textarea>
+  </div>
+  <div class="grid2">
+    <div class="field">
+      <label>Appetite</label>
+      <select id="f-appetite">
+        <option value="">Select</option>
+        <option>Normal — satisfied after meals</option>
+        <option>Low — rarely hungry</option>
+        <option>Excessive — always hungry</option>
+        <option>Irregular — unpredictable</option>
+        <option>Increased but no satisfaction</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Digestion</label>
+      <select id="f-digestion">
+        <option value="">Select</option>
+        <option>Normal</option>
+        <option>Slow / Heavy feeling after meals</option>
+        <option>Acidity / Burning sensation</option>
+        <option>Gas / Bloating</option>
+        <option>Loose stools</option>
+        <option>Constipation</option>
+      </select>
+    </div>
+  </div>
+  <div class="field">
+    <label>Water intake per day</label>
+    <div class="pill-group" id="water-pills">
+      <label><input type="radio" name="water" value="Less than 1 litre"/> &lt; 1 litre</label>
+      <label><input type="radio" name="water" value="1–2 litres"/> 1–2 litres</label>
+      <label><input type="radio" name="water" value="2–3 litres"/> 2–3 litres</label>
+      <label><input type="radio" name="water" value="More than 3 litres"/> 3+ litres</label>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="field">
+      <label>Physical activity</label>
+      <select id="f-activity">
+        <option value="">Select</option>
+        <option>Sedentary (desk job, minimal movement)</option>
+        <option>Light (short walks, occasional yoga)</option>
+        <option>Moderate (3–4 days/week exercise)</option>
+        <option>Active (daily workouts)</option>
+        <option>Athlete / Intense training</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Type of exercise</label>
+      <input type="text" id="f-exercise" placeholder="Yoga, walking, gym, swimming…"/>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="field">
+      <label>Sleep hours per night</label>
+      <select id="f-sleep-hrs">
+        <option value="">Select</option>
+        <option>Less than 5 hours</option>
+        <option>5–6 hours</option>
+        <option>6–7 hours</option>
+        <option>7–8 hours</option>
+        <option>More than 8 hours</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Sleep quality</label>
+      <select id="f-sleep-q">
+        <option value="">Select</option>
+        <option>Sound — wake up refreshed</option>
+        <option>Light / Disturbed</option>
+        <option>Difficulty falling asleep</option>
+        <option>Wake up in the middle of the night</option>
+        <option>Too much sleep / Hard to wake up</option>
+      </select>
+    </div>
+  </div>
+  <div class="field">
+    <label>Current stress level</label>
+    <div class="sev-widget">
+      <span style="font-size:12px;color:var(--ink-soft)">Low</span>
+      <input type="range" min="1" max="10" value="5" id="f-stress" oninput="updateStress(this.value)"/>
+      <span style="font-size:12px;color:var(--ink-soft)">High</span>
+      <div class="sev-badge" id="stress-display">5</div>
+    </div>
+  </div>
+  <div class="field">
+    <label>How do you typically handle stress?</label>
+    <div class="pill-group" id="stress-pills">
+      <label><input type="radio" name="stressway" value="Exercise"/> Exercise</label>
+      <label><input type="radio" name="stressway" value="Meditation / Prayer"/> Meditation</label>
+      <label><input type="radio" name="stressway" value="Talking to someone"/> Talk to someone</label>
+      <label><input type="radio" name="stressway" value="Eating"/> Eating</label>
+      <label><input type="radio" name="stressway" value="Scrolling / Screen time"/> Screens</label>
+      <label><input type="radio" name="stressway" value="I don't cope well"/> Struggle to cope</label>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="field">
+      <label>Tobacco / Smoking</label>
+      <select id="f-tobacco">
+        <option value="">Select</option>
+        <option>Never</option>
+        <option>Ex-smoker (quit)</option>
+        <option>Occasional</option>
+        <option>Regular (specify below)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Alcohol</label>
+      <select id="f-alcohol">
+        <option value="">Select</option>
+        <option>Never</option>
+        <option>Rarely (social)</option>
+        <option>Occasionally (weekends)</option>
+        <option>Regular (daily / near-daily)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-back" onclick="prevStep(3)">← Back</button>
+    <button class="btn-next" onclick="nextStep(3)">Next — Body Type →</button>
+  </div>
+</div>
+
+<!-- STEP 5: PRAKRITI / BODY TYPE -->
+<div class="step-panel" id="panel-4">
+  <div class="step-title">Your Body Type <em style="font-family:'Cormorant Garamond',serif;font-style:italic">(Prakriti)</em></div>
+  <div class="step-desc">These questions help me understand your Ayurvedic constitution — please choose based on your lifelong tendencies, not your current illness.</div>
+
+  <div class="callout">
+    For each trait, pick the option that has <strong>always been true</strong> for you — even as a child. If you're genuinely between two, pick the one that's slightly more dominant.
+  </div>
+
+  <div id="prakriti-qs"></div>
+
+  <div class="field" style="margin-top:20px">
+    <label>Your goals from this consultation <span class="req">*</span></label>
+    <div class="symptom-list" id="goals-list">
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Symptom relief</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Weight management</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Hormonal balance</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Improve digestion</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Reduce stress</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Better sleep</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Preventive care</div>
+      <div class="sym-item" onclick="toggleSym(this)"><input type="checkbox"/><div class="sym-check">✓</div>Integrative approach to existing treatment</div>
+    </div>
+  </div>
+  <div class="field">
+    <label>Anything else you'd like me to know before our consultation?</label>
+    <textarea id="f-notes" placeholder="Any concerns, questions, or context you'd like to share…"></textarea>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-back" onclick="prevStep(4)">← Back</button>
+    <button class="btn-next" onclick="nextStep(4)">Review & Submit →</button>
+  </div>
+</div>
+
+<!-- STEP 6: REVIEW -->
+<div class="step-panel" id="panel-5">
+  <div class="step-title">Review Your Answers</div>
+  <div class="step-desc">Please review before submitting. You can go back to edit any section.</div>
+
+  <div id="review-content"></div>
+
+  <div class="callout copper" style="margin-top:20px">
+    <strong>Consent:</strong> By submitting this form, I confirm that the information provided is accurate to the best of my knowledge, and I consent to Dr. Ritika reviewing this data for the purpose of the consultation.
+  </div>
+
+  <div class="field" style="margin-top:16px">
+    <div class="pill-group" id="consent-pill">
+      <label><input type="radio" name="consent" value="yes"/> I consent and agree</label>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-back" onclick="prevStep(5)">← Back</button>
+    <button class="btn-next submit" onclick="submitForm()">Submit Form ✓</button>
+  </div>
+</div>
+
+</div><!-- form-outer -->
+
+<!-- SUCCESS -->
+<div class="success" id="success-screen">
+  <div class="success-icon">🌿</div>
+  <h2>Thank you, <span id="success-name">—</span></h2>
+  <p>Your consultation form has been submitted successfully.</p>
+  <p>Dr. Ritika will review your details and reach out to confirm your appointment time.</p>
+  <div class="summary-box" id="summary-box"></div>
+  <div style="margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:12px">
+    <button onclick="openWhatsApp()" style="display:flex;align-items:center;gap:10px;background:#25D366;color:white;border:none;border-radius:8px;padding:14px 28px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;width:100%;max-width:340px;justify-content:center;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Message Dr. Ritika on WhatsApp
+    </button>
+    <p style="font-size:12px;color:var(--ink-soft)">Or find me on Instagram <strong>@your_social_ayurvedacharya</strong></p>
+  </div>
+</div>
+
+<script>
+const steps = 6;
+let current = 0;
+
+function goTo(n) {
+  document.getElementById('panel-' + current).classList.remove('active');
+  document.getElementById('tab-' + current).classList.remove('active');
+  document.getElementById('tab-' + current).classList.add('done');
+  current = n;
+  document.getElementById('panel-' + current).classList.add('active');
+  document.getElementById('tab-' + current).classList.remove('done');
+  document.getElementById('tab-' + current).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (n === 5) buildReview();
+}
+
+function nextStep(from) { goTo(from + 1); }
+function prevStep(from) {
+  goTo(from - 1);
+  document.getElementById('tab-' + (from - 1)).classList.remove('done');
+}
+
+function updateSev(v) {
+  document.getElementById('sev-display').textContent = v;
+  const input = document.getElementById('f-severity');
+  const pct = ((v - 1) / 9) * 100;
+  input.style.background = `linear-gradient(to right, var(--copper) 0%, var(--copper) ${pct}%, var(--divider) ${pct}%)`;
+}
+
+function updateStress(v) {
+  document.getElementById('stress-display').textContent = v;
+  const input = document.getElementById('f-stress');
+  const pct = ((v - 1) / 9) * 100;
+  input.style.background = `linear-gradient(to right, var(--copper) 0%, var(--copper) ${pct}%, var(--divider) ${pct}%)`;
+}
+
+function toggleSym(el) {
+  el.classList.toggle('checked');
+  const cb = el.querySelector('input[type="checkbox"]');
+  cb.checked = !cb.checked;
+}
+
+/* PILL RADIO */
+document.querySelectorAll('.pill-group').forEach(group => {
+  group.querySelectorAll('label').forEach(lbl => {
+    lbl.addEventListener('click', () => {
+      const name = lbl.querySelector('input').name;
+      group.querySelectorAll(`label`).forEach(l => l.classList.remove('selected'));
+      lbl.classList.add('selected');
+    });
+  });
+});
+
+/* PRAKRITI QUESTIONS */
+const pqs = [
+  { q: 'Body frame', v: 'Thin / lean / bony', m: 'Medium / athletic', k: 'Heavy / broad / stocky' },
+  { q: 'Skin', v: 'Dry / rough / dark', m: 'Warm / oily / reddish', k: 'Smooth / pale / moist' },
+  { q: 'Hair', v: 'Dry / thin / curly', m: 'Fine / oily / early grey', k: 'Thick / lustrous / wavy' },
+  { q: 'Appetite', v: 'Irregular — varies a lot', m: 'Strong — irritable if late', k: 'Low — can skip meals' },
+  { q: 'Digestion', v: 'Variable — sometimes gas', m: 'Fast — gets acidity', k: 'Slow — feels heavy' },
+  { q: 'Sleep', v: 'Light / disturbed', m: 'Moderate — 6–7 hrs', k: 'Deep / hard to wake up' },
+  { q: 'Memory', v: 'Quick to learn, quick to forget', m: 'Sharp, focused, good recall', k: 'Slow to learn, remembers well' },
+  { q: 'Nature under stress', v: 'Anxious / worried / fearful', m: 'Angry / irritable / critical', k: 'Withdrawn / stubborn / depressed' },
+  { q: 'Weather preference', v: 'Loves warmth, hates cold', m: 'Loves cool, hates heat', k: 'Likes dry warmth, hates cold-damp' },
+  { q: 'Speech pattern', v: 'Fast / talkative / jumps topics', m: 'Clear / assertive / precise', k: 'Slow / steady / thoughtful' },
+];
+
+const pqContainer = document.getElementById('prakriti-qs');
+pqs.forEach((q, i) => {
+  const div = document.createElement('div');
+  div.className = 'dosha-scale';
+  div.innerHTML = `<div class="dosha-label-row"><span>Vata tendency</span><span>Kapha tendency</span></div>
+    <div class="dosha-q">${q.q}</div>
+    <div class="dosha-options">
+      <div class="dosha-opt" onclick="selDosha(this,'vata')">${q.v}</div>
+      <div class="dosha-opt" onclick="selDosha(this,'middle')">${q.m}</div>
+      <div class="dosha-opt" onclick="selDosha(this,'kapha')">${q.k}</div>
+    </div>`;
+  pqContainer.appendChild(div);
+});
+
+function selDosha(el, type) {
+  const siblings = el.parentElement.querySelectorAll('.dosha-opt');
+  siblings.forEach(s => s.className = 'dosha-opt');
+  el.classList.add('sel-' + type);
+}
+
+/* REVIEW BUILD */
+function getChecked(containerId) {
+  return [...document.querySelectorAll(`#${containerId} .sym-item.checked`)]
+    .map(el => el.textContent.trim()).join(', ') || '—';
+}
+function getRadio(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : '—';
+}
+function val(id) {
+  const el = document.getElementById(id);
+  return el ? (el.value || '—') : '—';
+}
+
+function buildReview() {
+  const sections = [
+    { title: 'Personal Details', rows: [
+      ['Name', val('f-name')],
+      ['Date of Birth', val('f-dob')],
+      ['Gender', val('f-gender')],
+      ['Phone', val('f-phone')],
+      ['Email', val('f-email')],
+      ['City', val('f-city')],
+    ]},
+    { title: 'Main Concern', rows: [
+      ['Complaint', val('f-complaint')],
+      ['Duration', val('f-duration')],
+      ['Severity', val('f-severity') + ' / 10'],
+      ['Symptoms', getChecked('sym-list')],
+      ['Current Medications', val('f-meds')],
+    ]},
+    { title: 'Lifestyle', rows: [
+      ['Diet', getRadio('diet')],
+      ['Activity', val('f-activity')],
+      ['Sleep', val('f-sleep-hrs') + ' — ' + val('f-sleep-q')],
+      ['Stress Level', val('f-stress') + ' / 10'],
+    ]},
+  ];
+
+  let html = '';
+  sections.forEach(sec => {
+    html += `<div style="background:var(--warm-white);border:1px solid var(--divider);border-radius:var(--radius);padding:16px;margin-bottom:14px">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;margin-bottom:12px;color:var(--copper)">${sec.title}</div>`;
+    sec.rows.forEach(r => {
+      html += `<div style="display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--divider);font-size:13px">
+        <span style="color:var(--ink-soft);min-width:140px;flex-shrink:0">${r[0]}</span>
+        <span style="color:var(--ink)">${r[1]}</span></div>`;
+    });
+    html += '</div>';
+  });
+  document.getElementById('review-content').innerHTML = html;
+}
+
+async function submitForm() {
+  const consent = document.querySelector('input[name="consent"]:checked');
+  if (!consent) { alert('Please tick the consent box to proceed.'); return; }
+
+  const submitBtn = document.querySelector('.btn-next.submit');
+  submitBtn.textContent = 'Submitting…';
+  submitBtn.disabled = true;
+
+  const prakritiAnswers = [...document.querySelectorAll('#prakriti-qs .dosha-scale')].map((card, i) => {
+    const sel = card.querySelector('.dosha-opt.sel-vata, .dosha-opt.sel-middle, .dosha-opt.sel-kapha');
+    return `${pqs[i].q}: ${sel ? sel.textContent.trim() : 'Not answered'}`;
+  }).join(' | ');
+
+  const payload = {
+    /* ── Personal ── */
+    'Full Name':              val('f-name'),
+    'Date of Birth':          val('f-dob'),
+    'Gender':                 val('f-gender'),
+    'Marital Status':         val('f-marital'),
+    'Phone':                  val('f-phone'),
+    'Email':                  val('f-email'),
+    'City':                   val('f-city'),
+    'Occupation':             val('f-occ'),
+    'How they found Dr. Ritika': getRadio('ref'),
+    /* ── Chief Concern ── */
+    'Main Complaint':         val('f-complaint'),
+    'Duration':               val('f-duration'),
+    'Onset':                  val('f-onset'),
+    'Severity (1-10)':        val('f-severity'),
+    'Symptoms Reported':      getChecked('sym-list'),
+    'Aggravating Factors':    val('f-worse'),
+    'Relieving Factors':      val('f-better'),
+    'Previous Treatment':     val('f-prev-tx'),
+    'Current Medications':    val('f-meds'),
+    /* ── Health History ── */
+    'Diagnosed Conditions':   getChecked('cond-list'),
+    'Other Conditions':       val('f-other-cond'),
+    'Surgeries / Hospitalisations': val('f-surgery'),
+    'Allergies':              val('f-allergy'),
+    'Family Health History':  getChecked('fam-list'),
+    'Menstrual Cycle':        val('f-mc'),
+    'Period Pain':            val('f-dysm'),
+    'LMP':                    val('f-lmp'),
+    'Obstetric History (G/P/A)': val('f-gpa'),
+    /* ── Lifestyle ── */
+    'Diet Type':              getRadio('diet'),
+    'Typical Daily Diet':     val('f-diet-recall'),
+    'Appetite':               val('f-appetite'),
+    'Digestion':              val('f-digestion'),
+    'Water Intake':           getRadio('water'),
+    'Physical Activity':      val('f-activity'),
+    'Exercise Type':          val('f-exercise'),
+    'Sleep Duration':         val('f-sleep-hrs'),
+    'Sleep Quality':          val('f-sleep-q'),
+    'Stress Level (1-10)':    val('f-stress'),
+    'Stress Coping':          getRadio('stressway'),
+    'Tobacco Use':            val('f-tobacco'),
+    'Alcohol Use':            val('f-alcohol'),
+    /* ── Prakriti ── */
+    'Prakriti Responses':     prakritiAnswers,
+    /* ── Goals ── */
+    'Consultation Goals':     getChecked('goals-list'),
+    'Additional Notes':       val('f-notes'),
+    /* ── Meta ── */
+    '_subject': `New Patient Intake — ${val('f-name')} (${new Date().toLocaleDateString('en-IN')})`,
+    '_replyto': val('f-email'),
+  };
+
+  try {
+    const res = await fetch('https://formspree.io/f/mojopbww', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) throw new Error('Submission failed');
+
+    const name = val('f-name');
+    document.getElementById('success-name').textContent = name && name !== '—' ? name.split(' ')[0] : 'there';
+
+    const sb = document.getElementById('summary-box');
+    sb.innerHTML = `
+      <div class="summary-row"><span>Name</span><span>${val('f-name')}</span></div>
+      <div class="summary-row"><span>Contact</span><span>${val('f-phone')}</span></div>
+      <div class="summary-row"><span>Email</span><span>${val('f-email')}</span></div>
+      <div class="summary-row"><span>Main concern</span><span>${val('f-complaint').substring(0,60)}${val('f-complaint').length > 60 ? '…' : ''}</span></div>
+      <div class="summary-row"><span>Duration</span><span>${val('f-duration')}</span></div>
+      <div class="summary-row"><span>Submitted</span><span>${new Date().toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'})}</span></div>`;
+
+    document.querySelector('.form-outer').style.display = 'none';
+    document.querySelector('.progress-wrap').style.display = 'none';
+    document.getElementById('success-screen').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  } catch(err) {
+    submitBtn.textContent = 'Submit Form ✓';
+    submitBtn.disabled = false;
+    alert('Something went wrong. Please check your internet connection and try again. If the problem persists, reach out on Instagram @your_social_ayurvedacharya');
+  }
+}
+
+function openWhatsApp() {
+  const name = val('f-name') !== '—' ? val('f-name') : '';
+  const complaint = val('f-complaint') !== '—' ? val('f-complaint').substring(0, 100) : '';
+  let msg = 'Hello Dr. Ritika, I just submitted my online consultation form.';
+  if (name) msg += ' My name is ' + name + '.';
+  if (complaint) msg += ' My main concern is: ' + complaint + (val('f-complaint').length > 100 ? '...' : '');
+  window.open('https://wa.me/918208683911?text=' + encodeURIComponent(msg), '_blank');
+}
+</script>
+<button class="wa-float" onclick="openWhatsApp()" aria-label="Chat on WhatsApp">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</button>
+<div class="wa-tooltip">Chat with Dr. Ritika</div>
+</body>
+</html>
